@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Hex Bastion — Tactical Merge Defense</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,18 58,46 32,60 6,46 6,18' fill='%230d1b2e' stroke='%2334f5a8' stroke-width='4'/%3E%3Cpolygon points='32,14 44,32 32,50 20,32' fill='%2334f5a8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- CrazyGames SDK v3 (loads cleanly on CrazyGames, gracefully falls back offline / other portals) -->
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+</head>
+<body>
+  <div id="game-stage">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- TOP HUD -->
+    <header id="hud-top">
+      <div class="hud-group">
+        <div class="brand-pill"><span class="brand-hex">⬡</span>HEX BASTION</div>
+        <div class="stat-pill" id="hud-wave">Wave 0/20</div>
+        <div class="stat-pill gold">◈ <span id="hud-gold">140</span></div>
+        <div class="stat-pill hp">♥ <span id="hud-hp">20/20</span></div>
+        <div class="stat-pill shard">◆ <span id="hud-shards">0</span></div>
+      </div>
+      <div class="hud-group">
+        <button class="icon-btn" id="btn-forge" title="Permanent Astral Forge Upgrades">⚒ Forge</button>
+        <button class="icon-btn" id="btn-maps" title="Switch Citadel Map">🗺 Realms</button>
+        <button class="icon-btn" id="btn-daily" title="Daily Shard Rewards">🎁 Daily</button>
+        <button class="icon-btn" id="btn-mute" title="Toggle Audio">🔊</button>
+        <button class="icon-btn" id="btn-pause" title="Pause (P)">⏸</button>
+      </div>
+    </header>
+
+    <!-- ACTIVE RELICS -->
+    <div id="relic-strip"></div>
+
+    <!-- SELECTED TOWER INSPECTOR -->
+    <div id="tower-inspector" class="hidden"></div>
+
+    <!-- BOTTOM DOCK -->
+    <footer id="hud-bottom">
+      <div id="tower-dock"></div>
+      <div class="wave-controls">
+        <button class="ctrl-btn merge-all hidden" id="btn-merge-all" title="Merge matching towers (G)">✦ Merge</button>
+        <button class="ctrl-btn" id="btn-speed" title="Game Speed (F)">1x</button>
+        <button class="ctrl-btn" id="btn-auto" title="Auto-start next wave">Auto</button>
+        <button id="btn-wave">Start Wave 1</button>
+      </div>
+    </footer>
+
+    <!-- MODALS -->
+    <div id="modal-root" class="hidden">
+      <div id="modal-box"></div>
+    </div>
+
+    <!-- AD LOADING BLOCKER (per CrazyGames SDK requirement: block UI while ad auction runs) -->
+    <div id="ad-overlay" class="hidden">
+      <div class="ad-spinner">Loading Advertisement…</div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

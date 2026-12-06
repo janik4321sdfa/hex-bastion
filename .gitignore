@@ -1,0 +1,12 @@
+media/raw_*
+media/qa_*
+media/video_check_grid.jpg
+media/build_covers.py
+media/record_server.py
+dist/
+build_dist.py
+__pycache__/
+*.pyc
+
+shot_*.png
+media/_qa_*.png
