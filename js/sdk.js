@@ -1,5 +1,5 @@
 // CrazyGames SDK v3 + universal web portal safe wrapper
-// Works seamlessly on CrazyGames (Basic Launch & Full Launch), local testing, itch.io, and Poki/Playgama ports.
+// Non-blocking boot (works even behind adblockers / GitHub Pages / itch.io / Playgama / Poki)
 
 export class PlatformSDK {
   constructor() {
@@ -19,16 +19,34 @@ export class PlatformSDK {
   }
 
   async init() {
+    // Wait briefly if the async CrazyGames script is still finishing load on CrazyGames host
+    const onCgHost = /crazygames|1001juegos/i.test(window.location.hostname) ||
+      (window.parent !== window && /crazygames/i.test(document.referrer || ''));
+
+    if (!window.CrazyGames && onCgHost) {
+      await new Promise((res) => {
+        let elapsed = 0;
+        const iv = setInterval(() => {
+          elapsed += 40;
+          if (window.CrazyGames || elapsed >= 900) {
+            clearInterval(iv);
+            res();
+          }
+        }, 40);
+      });
+    }
+
     const cg = window.CrazyGames && window.CrazyGames.SDK;
     if (cg) {
       try {
-        await cg.init();
+        // Hard 1200ms timeout so a blocked/stalled SDK script can NEVER freeze game startup
+        const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('sdk_timeout')), 1200));
+        await Promise.race([cg.init(), timeoutP]);
         this.sdk = cg;
         this.environment = cg.environment || 'local';
         this.isCrazyGames = this.environment === 'crazygames' || this.environment === 'local';
         this.isReady = true;
 
-        // Respect muteAudio setting & subscribe to live changes
         try {
           if (cg.game && cg.game.settings) {
             this.sdkMuted = !!cg.game.settings.muteAudio;
@@ -44,8 +62,7 @@ export class PlatformSDK {
         } catch (_) {
           // Non-fatal in local/test env
         }
-      } catch (err) {
-        console.warn('[PlatformSDK] CrazyGames init fallback to local:', err);
+      } catch (_) {
         this.sdk = null;
         this.isReady = true;
       }
@@ -140,47 +157,36 @@ export class PlatformSDK {
 
   setData(key, value) {
     const str = typeof value === 'string' ? value : JSON.stringify(value);
-    this._pendingData[key] = str;
-    // Immediate local backup
     try {
       window.localStorage.setItem(key, str);
     } catch (_) {}
-    // Debounce cloud writes to respect SDK 1s debounce gracefully
-    if (this._saveTimer) clearTimeout(this._saveTimer);
-    this._saveTimer = setTimeout(() => {
-      this._flushData();
-    }, 350);
-  }
-
-  _flushData() {
-    if (!this.sdk || !this.sdk.data) return;
-    for (const [k, v] of Object.entries(this._pendingData)) {
-      try {
-        this.sdk.data.setItem(k, v);
-      } catch (_) {}
+    this._pendingData[key] = str;
+    if (!this._saveTimer) {
+      this._saveTimer = setTimeout(() => {
+        this._saveTimer = null;
+        const batch = this._pendingData;
+        this._pendingData = {};
+        try {
+          if (this.sdk && this.sdk.data) {
+            for (const [k, v] of Object.entries(batch)) {
+              this.sdk.data.setItem(k, v);
+            }
+          }
+        } catch (_) {}
+      }, 300);
     }
-    this._pendingData = {};
   }
 
-  // Video ads (midgame / rewarded). Safely handles Basic Launch (adsDisabled) and offline mode.
-  requestAd(type = 'midgame') {
+  requestAd(type = 'rewarded') {
     return new Promise((resolve) => {
-      if (this.adActive) {
-        resolve({ shown: false, rewarded: false, reason: 'busy' });
-        return;
-      }
-
-      const canUseSDK = this.sdk && this.sdk.ad && typeof this.sdk.ad.requestAd === 'function' && this.environment !== 'disabled';
-      if (!canUseSDK) {
-        // Local dev / standalone web (itch.io / GitHub Pages):
-        // Midgame is skipped silently; rewarded grants reward after brief feedback so players aren't stuck.
+      if (!this.sdk || !this.sdk.ad || this.environment === 'disabled') {
         resolve({ shown: false, rewarded: type === 'rewarded', reason: 'no_sdk' });
         return;
       }
 
       this.adActive = true;
       let started = false;
-      if (this.onAdStateChange) this.onAdStateChange(true, false); // block UI while auction runs
+      if (this.onAdStateChange) this.onAdStateChange(true, false);
 
       const finish = (shown, rewarded, reason) => {
         if (!this.adActive) return;
@@ -189,14 +195,12 @@ export class PlatformSDK {
         resolve({ shown, rewarded, reason });
       };
 
-      // Safety watchdog in case SDK callback hangs
       const watchdog = setTimeout(() => finish(false, false, 'timeout'), 45000);
 
       try {
         this.sdk.ad.requestAd(type, {
           adStarted: () => {
             started = true;
-            // Mute audio ONLY when ad actually starts per CrazyGames docs
             if (this.onAdStateChange) this.onAdStateChange(true, true);
           },
           adFinished: () => {
@@ -206,7 +210,6 @@ export class PlatformSDK {
           adError: (err) => {
             clearTimeout(watchdog);
             const code = (err && err.code) || 'error';
-            // In Basic Launch, CrazyGames returns 'adsDisabled'. Never freeze the game!
             finish(false, false, code);
           },
         });
@@ -218,8 +221,7 @@ export class PlatformSDK {
   }
 
   areAdsLikelyAvailable() {
-    // True when running on CrazyGames production/staging; false when disabled/Basic Launch can still fail gracefully
-    return !!(this.sdk && this.sdk.ad);
+    return !!(this.sdk && this.sdk.ad && this.environment !== 'disabled');
   }
 }
 

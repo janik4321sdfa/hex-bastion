@@ -109,6 +109,45 @@ function handleResize() {
 
 // ==================== TOWER DOCK & HUD ====================
 
+const TOWER_ICONS = {
+  sentinel: `<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+    <ellipse cx="16" cy="24" rx="11" ry="5" fill="#1e293b" stroke="#f5b942" stroke-width="1.5"/>
+    <rect x="17" y="9" width="11" height="3.2" rx="1.2" fill="#cbd5e1"/>
+    <rect x="17" y="14" width="11" height="3.2" rx="1.2" fill="#cbd5e1"/>
+    <rect x="25" y="9" width="3.5" height="3.2" fill="#fff1b8"/>
+    <rect x="25" y="14" width="3.5" height="3.2" fill="#fff1b8"/>
+    <polygon points="8,10 18,8 21,14 18,20 8,18 6,14" fill="#334155" stroke="#f5b942" stroke-width="1.6"/>
+    <circle cx="13.5" cy="14" r="3" fill="#f5b942"/>
+  </svg>`,
+  pyre: `<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+    <ellipse cx="16" cy="24" rx="11" ry="5" fill="#2a161b" stroke="#ff5e3a" stroke-width="1.5"/>
+    <circle cx="15" cy="18" r="7.5" fill="#432227" stroke="#ff8a4c" stroke-width="1.6"/>
+    <rect x="14" y="5" width="7" height="12" rx="2.5" transform="rotate(24 17 11)" fill="#1f151b" stroke="#ff9a5c" stroke-width="1.5"/>
+    <circle cx="15" cy="18" r="3.6" fill="#ff9436"/>
+    <circle cx="20.5" cy="7.5" r="2.2" fill="#fff0b3"/>
+  </svg>`,
+  glacier: `<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+    <ellipse cx="16" cy="25" rx="10" ry="4.5" fill="#10293d" stroke="#38d9ff" stroke-width="1.5"/>
+    <polygon points="16,3 23,16 16,24 9,16" fill="#38d9ff" stroke="#d6f8ff" stroke-width="1.4"/>
+    <polygon points="16,3 16,24 9,16" fill="#a8f6ff"/>
+    <polygon points="6,13 8,16 6,19 4,16" fill="#d6f8ff"/>
+    <polygon points="26,13 28,16 26,19 24,16" fill="#d6f8ff"/>
+  </svg>`,
+  volt: `<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+    <ellipse cx="16" cy="25" rx="10" ry="4.5" fill="#1d1433" stroke="#b06cff" stroke-width="1.5"/>
+    <rect x="14" y="10" width="4" height="14" fill="#334155"/>
+    <ellipse cx="16" cy="19" rx="7" ry="2.6" fill="#6d28d9" stroke="#e9d5ff" stroke-width="1.2"/>
+    <ellipse cx="16" cy="14" rx="5.5" ry="2.2" fill="#7c3aed" stroke="#e9d5ff" stroke-width="1.2"/>
+    <circle cx="16" cy="8" r="4.2" fill="#f3e8ff" stroke="#b06cff" stroke-width="1.6"/>
+  </svg>`,
+  prism: `<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+    <ellipse cx="16" cy="25" rx="10" ry="4.5" fill="#0d2b24" stroke="#34f5a8" stroke-width="1.5"/>
+    <path d="M11 23 Q7 15 11 9 M21 23 Q25 15 21 9" fill="none" stroke="#a7f3d0" stroke-width="2" stroke-linecap="round"/>
+    <polygon points="16,4 21,12 16,20 11,12" fill="#34f5a8" stroke="#ffffff" stroke-width="1.4"/>
+    <polygon points="16,7 18.5,12 16,17 13.5,12" fill="#ffffff"/>
+  </svg>`,
+};
+
 function buildTowerDock() {
   const dock = $('tower-dock');
   dock.innerHTML = '';
@@ -121,7 +160,7 @@ function buildTowerDock() {
     btn.style.setProperty('--tcol', def.color);
     btn.innerHTML = `
       <span class="tc-key">${def.hotkey}</span>
-      <span class="tc-dot"></span>
+      <span class="tc-icon">${TOWER_ICONS[typeId] || ''}</span>
       <span class="tc-name">${def.name}</span>
       <span class="tc-role">${def.role}</span>
       <span class="tc-cost" id="cost-${typeId}">${def.cost}g</span>

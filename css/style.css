@@ -253,34 +253,37 @@ html, body {
 
 .tower-card {
   position: relative;
-  background: var(--panel);
+  background: linear-gradient(180deg, rgba(18, 31, 54, 0.92), rgba(10, 18, 32, 0.94));
   border: 1.5px solid var(--border);
-  border-radius: 12px;
-  padding: 7px 10px 6px;
-  min-width: 96px;
+  border-radius: 13px;
+  padding: 6px 10px 6px;
+  min-width: 98px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   color: var(--text);
   cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .tower-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: var(--tcol);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), 0 0 12px color-mix(in srgb, var(--tcol) 30%, transparent);
 }
 
 .tower-card.selected {
   border-color: var(--tcol);
-  background: rgba(22, 38, 62, 0.96);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--tcol) 40%, transparent);
-  transform: translateY(-3px);
+  background: linear-gradient(180deg, rgba(28, 48, 80, 0.96), rgba(14, 24, 44, 0.98));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tcol) 48%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transform: translateY(-4px);
 }
 
 .tower-card.cant-afford {
-  opacity: 0.55;
+  opacity: 0.52;
 }
 
 .tc-key {
@@ -292,13 +295,13 @@ html, body {
   color: var(--muted);
 }
 
-.tc-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--tcol);
-  box-shadow: 0 0 8px var(--tcol);
-  margin-bottom: 1px;
+.tc-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
 }
 
 .tc-name { font-size: 12px; font-weight: 800; line-height: 1.1; }
@@ -601,7 +604,9 @@ html, body {
   .brand-pill { display: none; }
   .stat-pill { padding: 4px 8px; font-size: 12px; }
   .icon-btn { padding: 5px 8px; font-size: 11px; }
-  .tower-card { min-width: 72px; padding: 5px 6px; }
+  .tower-card { min-width: 72px; padding: 4px 6px; }
+  .tc-icon { width: 22px; height: 20px; }
+  .tc-icon svg { width: 20px; height: 20px; }
   .tc-role { display: none; }
   .tc-name { font-size: 11px; }
   #btn-wave { padding: 9px 12px; font-size: 12px; min-width: 112px; }

@@ -9,8 +9,8 @@ No calls, no meetings, no ongoing manual servicing required.
 
 | Asset | Path | Specs |
 |---|---|---|
-| **CrazyGames Build ZIP** | `H:\arena\hexbastion\dist\hex-bastion-v1.0.0-crazygames.zip` | ~40 KB (<20 MB limit), SDK v3 wired, relative paths only |
-| **Standalone / itch.io / Playgama ZIP** | `H:\arena\hexbastion\dist\hex-bastion-v1.0.0-standalone.zip` | Same build without external CG SDK script |
+| **CrazyGames Build ZIP** | `H:\arena\hexbastion\dist\hex-bastion-v1.1.0-crazygames.zip` | ~40 KB (<20 MB limit), SDK v3 wired, relative paths only |
+| **Standalone / itch.io / Playgama ZIP** | `H:\arena\hexbastion\dist\hex-bastion-v1.1.0-standalone.zip` | Same build without external CG SDK script |
 | **Landscape Cover (16:9)** | `H:\arena\hexbastion\media\cover_landscape_1920x1080.png` | 1920×1080 PNG, game title only (CG compliant) |
 | **Portrait Cover (2:3)** | `H:\arena\hexbastion\media\cover_portrait_800x1200.png` | 800×1200 PNG |
 | **Square Cover (1:1)** | `H:\arena\hexbastion\media\cover_square_800x800.png` | 800×800 PNG |
@@ -52,7 +52,7 @@ No calls, no meetings, no ongoing manual servicing required.
 ## 3. Where to Submit (Priority Order — All Non-Exclusive)
 
 1. **CrazyGames Developer Portal** (`https://developer.crazygames.com/`)
-   - Upload `hex-bastion-v1.0.0-crazygames.zip`
+   - Upload `hex-bastion-v1.1.0-crazygames.zip`
    - Upload the 3 covers (`1920x1080`, `800x1200`, `800x800`) + `preview_gameplay_15s.mp4`
    - QA review takes ~1–2 business days → Basic Launch (7–21 days KPI test) → Full Launch (60% ad rev share, Tipalti monthly payout from €100).
    - **Pre-verified CG Checklist:**
@@ -63,10 +63,10 @@ No calls, no meetings, no ongoing manual servicing required.
      - [x] Tested at `821x462` (min desktop iframe), `1280x720`, `1920x1080`, and `800x450` (mobile), 0 console errors
 2. **Playgama** (`https://playgama.com/developers`)
    - Distributes one HTML5 build across 20+ portals (Yandex Games, Playhop, MSN Games, etc.) via single payout.
-   - Submit live URL `https://janik4321sdfa.github.io/hex-bastion/` or `hex-bastion-v1.0.0-standalone.zip`.
+   - Submit live URL `https://janik4321sdfa.github.io/hex-bastion/` or `hex-bastion-v1.1.0-standalone.zip`.
 3. **Poki for Developers** (`https://developers.poki.com/`)
    - Submit live playable URL `https://janik4321sdfa.github.io/hex-bastion/` directly in their intake form.
 4. **itch.io** (`https://itch.io/game/new`)
-   - Upload `hex-bastion-v1.0.0-standalone.zip`, set Kind = HTML, "This file will be played in the browser", Viewport `1280x720`, Mobile friendly = Yes.
+   - Upload `hex-bastion-v1.1.0-standalone.zip`, set Kind = HTML, "This file will be played in the browser", Viewport `1280x720`, Mobile friendly = Yes.
 
 *(Note: Payout accounts like Tipalti / Stripe / PayPal require legal owner/guardian 18+ tax/KYC details when setting up payouts on CrazyGames/Playgama.)*

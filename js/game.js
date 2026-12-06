@@ -43,6 +43,8 @@ export class GameEngine {
     this.beams = [];
     this.lightnings = [];
     this.rings = [];
+    this.decals = [];
+    this.muzzles = [];
     this.particles = [];
     this.floaters = [];
 
@@ -126,6 +128,8 @@ export class GameEngine {
     this.beams = [];
     this.lightnings = [];
     this.rings = [];
+    this.decals = [];
+    this.muzzles = [];
     this.particles = [];
     this.floaters = [];
 
@@ -512,6 +516,7 @@ export class GameEngine {
       progress: startSeg + startT,
       wx,
       wy,
+      angle: Math.atan2(p1.y - p0.y, p1.x - p0.x),
       hp: maxHp,
       maxHp,
       shield: maxShield,
@@ -582,6 +587,7 @@ export class GameEngine {
       while (move > 0 && e.seg < e.pathPoints.length - 1) {
         const a = e.pathPoints[e.seg];
         const b = e.pathPoints[e.seg + 1];
+        e.angle = Math.atan2(b.y - a.y, b.x - a.x);
         const segLen = Math.hypot(b.x - a.x, b.y - a.y) || 0.001;
         const remDist = (1 - e.segT) * segLen;
         if (move < remDist) {
@@ -677,10 +683,22 @@ export class GameEngine {
     if (!silent) sound.playShot(tower.type);
     const def = TOWER_TYPES[tower.type];
 
+    // Muzzle flash VFX at barrel tip
+    this.muzzles.push({
+      wx: tower.wx + Math.cos(tower.angle) * 0.28,
+      wy: tower.wy - 0.36 + Math.sin(tower.angle) * 0.22,
+      angle: tower.angle,
+      color: def.color,
+      accent: def.accent,
+      size: 0.24 + tower.level * 0.04,
+      timer: 0.12,
+      maxTimer: 0.12,
+    });
+
     // Instant hitscan / chain / beam towers
     if (tower.type === 'volt') {
       const hitSet = new Set([target.id]);
-      const chainPts = [{ x: tower.wx, y: tower.wy }, { x: target.wx, y: target.wy }];
+      const chainPts = [{ x: tower.wx, y: tower.wy - 0.42 }, { x: target.wx, y: target.wy - 0.15 }];
       this._damageEnemy(target, stats.damage, tower, {
         critChance: stats.critChance,
         critMult: stats.critMult,
@@ -704,7 +722,7 @@ export class GameEngine {
         }
         if (!next) break;
         hitSet.add(next.id);
-        chainPts.push({ x: next.wx, y: next.wy });
+        chainPts.push({ x: next.wx, y: next.wy - 0.15 });
         this._damageEnemy(next, stats.damage * mult, tower, {
           critChance: stats.critChance * 0.5,
           critMult: stats.critMult,
@@ -715,7 +733,8 @@ export class GameEngine {
         curr = next;
         mult *= 0.84;
       }
-      this.lightnings.push({ points: chainPts, color: def.color, timer: 0.2, maxTimer: 0.2 });
+      this.lightnings.push({ points: chainPts, color: def.color, timer: 0.22, maxTimer: 0.22 });
+      this.spawnBurst(target.wx, target.wy, def.accent, 6, 2.4);
       return;
     }
 
@@ -727,32 +746,42 @@ export class GameEngine {
         bossMult: stats.bossMult,
       });
       this.beams.push({
-        x1: tower.wx, y1: tower.wy,
-        x2: target.wx, y2: target.wy,
+        x1: tower.wx, y1: tower.wy - 0.46,
+        x2: target.wx, y2: target.wy - 0.15,
         color: def.color,
-        width: 2.5 + tower.level * 0.7,
-        timer: 0.22,
-        maxTimer: 0.22,
+        width: 2.8 + tower.level * 0.75,
+        timer: 0.24,
+        maxTimer: 0.24,
       });
-      this.spawnBurst(target.wx, target.wy, def.color, 6, 2.2);
+      this.spawnRing(target.wx, target.wy, 0.08, 0.42, def.color, 0.2);
+      this.spawnBurst(target.wx, target.wy, def.color, 8, 2.6);
       return;
     }
 
-    // Projectile towers (sentinel, pyre, glacier)
+    // Projectile towers (sentinel, pyre, glacier) with trail & mortar arc
+    const startX = tower.wx + Math.cos(tower.angle) * 0.24;
+    const startY = tower.wy - 0.36 + Math.sin(tower.angle) * 0.18;
+    const initDist = Math.max(0.2, Math.hypot(target.wx - startX, target.wy - startY));
     this.projectiles.push({
       towerId: tower.id,
       tower,
       type: tower.type,
-      wx: tower.wx,
-      wy: tower.wy,
-      targetId: target.id,
+      sx: startX,
+      sy: startY,
+      wx: startX,
+      wy: startY,
       tx: target.wx,
       ty: target.wy,
+      targetId: target.id,
       speed: def.projSpeed,
       color: def.color,
       accent: def.accent,
       stats,
-      radius: tower.type === 'pyre' ? 0.13 : 0.085,
+      radius: tower.type === 'pyre' ? 0.15 : 0.095,
+      initDist,
+      traveled: 0,
+      arcH: tower.type === 'pyre' ? Math.min(1.15, 0.45 + initDist * 0.22) : 0,
+      trail: [{ x: startX, y: startY, z: 0 }],
     });
   }
 
@@ -776,6 +805,14 @@ export class GameEngine {
       } else {
         p.wx += (dx / dist) * step;
         p.wy += (dy / dist) * step;
+        p.traveled += step;
+        const tNorm = Math.min(1, p.traveled / Math.max(0.25, p.traveled + dist));
+        const z = p.arcH > 0 ? 4 * p.arcH * tNorm * (1 - tNorm) : 0;
+        p.z = z;
+        if (p.trail) {
+          p.trail.push({ x: p.wx, y: p.wy, z });
+          if (p.trail.length > 8) p.trail.shift();
+        }
       }
     }
   }
@@ -785,11 +822,15 @@ export class GameEngine {
     if (s.splash > 0) {
       if (p.type === 'pyre') {
         sound.playExplosion();
-        this.spawnRing(p.tx, p.ty, 0.1, s.splash, '#ff6b35', 0.28);
-        this.spawnBurst(p.tx, p.ty, '#ff8a3d', 12, 3.0);
+        this.shake = Math.min(8, this.shake + 2.2);
+        this.spawnRing(p.tx, p.ty, 0.1, s.splash, '#ff6b35', 0.30);
+        this.spawnBurst(p.tx, p.ty, '#ff8a3d', 14, 3.3);
+        this.spawnBurst(p.tx, p.ty, '#fff0b8', 5, 1.8);
+        this._addDecal(p.tx, p.ty, s.splash * 0.52, 'scorch', 3.2);
       } else if (p.type === 'glacier') {
-        this.spawnRing(p.tx, p.ty, 0.1, s.splash, '#38d9ff', 0.26);
-        this.spawnBurst(p.tx, p.ty, '#8cebff', 8, 2.0);
+        this.spawnRing(p.tx, p.ty, 0.1, s.splash, '#38d9ff', 0.28);
+        this.spawnBurst(p.tx, p.ty, '#8cebff', 10, 2.2);
+        this._addDecal(p.tx, p.ty, s.splash * 0.56, 'frost', 2.8);
       }
 
       for (const e of this.enemies) {
@@ -1135,7 +1176,20 @@ export class GameEngine {
     this.floaters.push({ wx, wy, text, color, scale, timer: 0.95, maxTimer: 0.95 });
   }
 
+  _addDecal(wx, wy, radius, kind, duration = 3.0) {
+    if (this.decals.length > 26) this.decals.shift();
+    this.decals.push({ wx, wy, radius, kind, timer: duration, maxTimer: duration });
+  }
+
   _updateEffects(dt, scaledDt) {
+    for (let i = this.muzzles.length - 1; i >= 0; i--) {
+      this.muzzles[i].timer -= dt;
+      if (this.muzzles[i].timer <= 0) this.muzzles.splice(i, 1);
+    }
+    for (let i = this.decals.length - 1; i >= 0; i--) {
+      this.decals[i].timer -= dt;
+      if (this.decals[i].timer <= 0) this.decals.splice(i, 1);
+    }
     for (let i = this.beams.length - 1; i >= 0; i--) {
       this.beams[i].timer -= dt;
       if (this.beams[i].timer <= 0) this.beams.splice(i, 1);
